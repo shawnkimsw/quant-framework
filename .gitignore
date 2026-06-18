@@ -1,0 +1,61 @@
+# Data
+/data/
+*.parquet
+*.feather
+*.npy
+*.npz
+*.h5
+*.hdf5
+
+# Outputs
+results/
+outputs/
+
+# Model checkpoints
+*.pt
+*.ckpt
+*.pkl
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs
+*.log
+
+# Secrets
+.env
+.env.*
+
+# Claude
+.claude/

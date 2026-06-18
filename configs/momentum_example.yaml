@@ -1,0 +1,43 @@
+name: momentum_long_short
+
+data:
+  source: csv
+  params:
+    path: data/prices/
+    date_column: date
+  frequency: 1d
+
+factors:
+  - name: mom_21d
+    module: qf.factors.momentum
+    class_name: MomentumFactor
+    params:
+      lookback: 21
+    warmup: 21
+
+signals:
+  - name: mom_signal
+    module: qf.signals.rank
+    class_name: CrossSectionalRankSignal
+    params:
+      long_pct: 0.2
+      short_pct: 0.2
+    inputs:
+      - mom_21d
+
+portfolio:
+  name: equal_weight
+  module: qf.portfolio.equal_weight
+  class_name: EqualWeightPortfolio
+  inputs:
+    - mom_signal
+
+backtest:
+  initial_capital: 1000000
+  transaction_cost_bps: 5
+  slippage_bps: 2
+
+risk:
+  max_position_pct: 0.2
+  max_drawdown_pct: 0.25
+  max_leverage: 1.0

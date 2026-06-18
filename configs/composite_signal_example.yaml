@@ -1,0 +1,66 @@
+name: momentum_reversion_composite
+
+data:
+  source: csv
+  params:
+    path: data/prices/
+    date_column: date
+  frequency: 1d
+
+factors:
+  - name: mom_63d
+    module: qf.factors.momentum
+    class_name: MomentumFactor
+    params:
+      lookback: 63
+    warmup: 63
+
+  - name: mr_20d
+    module: qf.factors.mean_reversion
+    class_name: MeanReversionFactor
+    params:
+      window: 20
+    warmup: 20
+
+signals:
+  - name: mom_rank
+    module: qf.signals.rank
+    class_name: CrossSectionalRankSignal
+    params:
+      long_pct: 0.3
+      short_pct: 0.3
+    inputs:
+      - mom_63d
+
+  - name: mr_threshold
+    module: qf.signals.threshold
+    class_name: ThresholdSignal
+    params:
+      upper: 1.0
+      lower: -1.0
+    inputs:
+      - mr_20d
+
+  - name: combined
+    module: qf.signals.composite
+    class_name: CompositeSignal
+    params:
+      method: weighted
+      weights: [0.6, 0.4]
+    inputs:
+      - mom_rank
+      - mr_threshold
+
+portfolio:
+  name: signal_weight
+  module: qf.portfolio.signal_weight
+  class_name: SignalWeightPortfolio
+  params:
+    target_leverage: 1.0
+  inputs:
+    - combined
+
+backtest:
+  initial_capital: 1000000
+  transaction_cost_bps: 10
+  slippage_bps: 5
